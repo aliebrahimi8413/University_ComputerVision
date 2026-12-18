@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSP: فقط اسکریپت و استایل همین پوشه؛ ارتباط فقط با آدرس API. اگر آدرس API را در js/config.js عوض کردید، connect-src را هم عوض کنید. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src http://127.0.0.1:8000 http://localhost:8000; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>پایش برچسب‌های انبار</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ صفحه‌ی ورود ============ -->
+<main id="view-login" class="login-wrap" hidden>
+  <form id="login-form" class="card login-card" novalidate>
+    <h1>پایش برچسب‌های انبار</h1>
+    <p class="muted">ورود به سامانه</p>
+    <div id="login-msg" class="alert" role="alert" hidden></div>
+
+    <label for="username">نام کاربری</label>
+    <input id="username" name="username" dir="ltr" autocomplete="username" maxlength="50" required>
+
+    <label for="password">رمز عبور</label>
+    <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="128" required>
+
+    <button id="login-btn" class="btn primary block" type="submit">ورود</button>
+    <p class="hint">حساب کاربری را مدیر سامانه می‌سازد؛ ثبت‌نام عمومی وجود ندارد.</p>
+  </form>
+</main>
+
+<!-- ============ بدنه‌ی برنامه ============ -->
+<div id="view-app" class="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand">پایش برچسب</div>
+    <nav aria-label="منوی اصلی">
+      <span class="nav-item disabled" title="گام ۵">داشبورد</span>
+      <span class="nav-item disabled" title="بعداً">نتایج</span>
+      <a class="nav-item active" href="#history" aria-current="page">تاریخچه</a>
+      <span class="nav-item disabled" title="گام ۶">تنظیمات</span>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="who"><span id="who-name"></span> <span id="who-role" class="badge"></span></div>
+      <button id="logout-btn" class="btn ghost" type="button">خروج</button>
+    </header>
+
+    <main class="page">
+      <h1>تاریخچه‌ی تشخیص‌ها</h1>
+
+      <form id="filters" class="card filters" novalidate>
+        <div class="field"><label for="f-from">از تاریخ</label><input id="f-from" type="datetime-local" dir="ltr"></div>
+        <div class="field"><label for="f-to">تا تاریخ</label><input id="f-to" type="datetime-local" dir="ltr"></div>
+        <div class="field"><label for="f-device">لیفتراک</label>
+          <select id="f-device"><option value="">همه</option></select></div>
+        <div class="field"><label for="f-method">روش</label>
+          <input id="f-method" list="methods" dir="ltr" maxlength="30" placeholder="مثلاً ORB" autocomplete="off">
+          <datalist id="methods"><option value="ORB"><option value="SIFT"><option value="AKAZE"></datalist></div>
+        <div class="field"><label for="f-found">نتیجه</label>
+          <select id="f-found"><option value="">همه</option><option value="true">پیدا شد</option><option value="false">پیدا نشد</option></select></div>
+        <div class="field actions">
+          <button class="btn primary" type="submit">اعمال فیلتر</button>
+          <button id="f-reset" class="btn ghost" type="button">پاک کردن</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <div id="summary" class="muted" aria-live="polite"></div>
+        <div class="grow"></div>
+        <label for="page-size" class="muted">تعداد در صفحه</label>
+        <select id="page-size"><option>20</option><option>50</option><option>100</option></select>
+        <button id="export-btn" class="btn" type="button">خروجی CSV</button>
+      </div>
+
+      <div id="error" class="alert" role="alert" hidden></div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>زمان</th><th>لیفتراک</th><th>روش</th><th>فیلتر</th><th>L</th><th>نتیجه</th>
+            <th>امتیاز</th><th>مقیاس</th><th>زاویه</th><th>زمان پردازش (ms)</th><th>عکس</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" class="empty" hidden>موردی پیدا نشد.</div>
+      </div>
+
+      <div class="pager">
+        <button id="prev" class="btn" type="button">قبلی</button>
+        <span id="page-info" class="muted"></span>
+        <button id="next" class="btn" type="button">بعدی</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============ جزئیات یک تشخیص ============ -->
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dlg-head">
+    <h2 id="detail-title"></h2>
+    <button id="detail-close" class="btn ghost" type="button" aria-label="بستن">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div id="detail-image" class="img-box"></div>
+    <dl id="detail-fields" class="fields"></dl>
+  </div>
+  <div class="dlg-foot">
+    <span id="detail-msg" class="muted"></span>
+    <button id="detail-delete" class="btn danger" type="button" hidden>حذف این تشخیص</button>
+  </div>
+</dialog>
+
+<noscript><p class="alert">برای استفاده از این برنامه جاوااسکریپت باید فعال باشد.</p></noscript>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

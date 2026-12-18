@@ -1,0 +1,32 @@
+1p3duTbv1axYftbxGkEolOVMeIvwtpP5xKVjMBRjpVMBBgOR3CV4kiMi7zg2fcmy
+
+{
+  "id": 1,
+  "name": "forklift-1",
+  "is_active": true,
+  "online": false,
+  "last_seen": null,
+  "created_at": "2026-12-14T16:36:46.239710Z",
+  "api_key": "wk_47e5b859_I4jHQvImtg3RYo2_l5fIejxaqjkarGJh3EpekDHEqzU"
+}
+	
+Response body
+Download
+{
+  "id": 2,
+  "name": "forklift-2",
+  "is_active": true,
+  "online": false,
+  "last_seen": null,
+  "created_at": "2026-12-14T23:24:49.391489Z",
+  "api_key": "wk_4c024dae_-JYd3FALzkTVvHJw99zv7L_2IM8vCE0srkjno6IoJG4"
+}
+
+py -m uvicorn app.main:app --reload
+
+py -m http.server 5173 --bind 127.0.0.1
+
+py example_camera.py --key wk_47e5b859_I4jHQvImtg3RYo2_l5fIejxaqjkarGJh3EpekDHEqzU --template label.png --show
+
+py example_camera.py --key wk_4c024dae_-JYd3FALzkTVvHJw99zv7L_2IM8vCE0srkjno6IoJG4 --template label.png --show
+

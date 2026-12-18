@@ -1,0 +1,1 @@
+{"method": "SIFT", "filter_name": "none", "quant_level": 256, "min_score": 0.1, "send_interval": 2.0, "send_images": true, "version": 5}
